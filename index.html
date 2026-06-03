@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة حجوزات الشاليهات - النسخة الاحترافية الشاملة لكافة الأجهزة</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: #f4f6f9;
+}
+
+h1 { text-align: center; color: #333; margin-bottom: 5px; }
+.sub-title { text-align: center; color: #666; margin-bottom: 25px; font-size: 22px; font-weight: bold; }
+
+/* صندوق اختيار الشاليه النشط المطور */
+.chalet-selector-zone {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+}
+.chalet-selector-zone label { margin-top: 0; font-size: 16px; color: #007bff; }
+.chalet-selector-zone select { width: auto; min-width: 250px; font-weight: bold; font-size: 16px; margin-top: 0; border: 2px solid #007bff; }
+.phone-auth-input { width: auto; min-width: 200px; padding: 8px; border: 2px solid #28a745; font-weight: bold; font-size: 15px; margin-top: 0; text-align: center; }
+
+.tabs-container {
+    display: flex;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    background: #eee;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    transition: all 0.3s;
+    border-radius: 8px 8px 0 0;
+    color: #555;
+}
+
+.tab-button:hover { background: #e0e0e0; }
+
+.tab-button.active {
+    background: #007bff;
+    color: white;
+    border-bottom: 2px solid #0056b3;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #444;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.editable-note {
+    font-size: 11px;
+    color: #28a745;
+    margin-top: 2px;
+    display: block;
+}
+
+.hidden { display: none; }
+
+.shift-box {
+    margin-top: 15px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: #fff;
+}
+
+.calendar-container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendar-header button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.calendar-header button:hover { background: #0056b3; }
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+}
+
+.day-name {
+    font-weight: bold;
+    color: #666;
+    padding: 5px 0;
+}
+
+.calendar-day {
+    padding: 8px 0;
+    background: #fdfdfd;
+    border: 1px solid #eee;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    min-height: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.calendar-day:hover { background: #e9ecef; }
+.calendar-day.empty { background: transparent; border: none; cursor: default; }
+.calendar-day.disabled { background: #f1f1f1; color: #bbb; cursor: not-allowed; }
+
+.status-badge {
+    font-size: 10px;
+    margin-top: 3px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+    display: block;
+    width: 90%;
+    text-align: center;
+}
+.badge-full { background: #f8d7da; color: #721c24; }
+.badge-morning { background: #fff3cd; color: #856404; }
+.badge-evening { background: #d1ecf1; color: #0c5460; }
+.badge-available { background: #d4edda; color: #155724; border: 1px dashed #28a745; }
+
+.calendar-day.selected {
+    background: #007bff !important;
+    color: #fff !important;
+    font-weight: bold;
+}
+.calendar-day.selected .status-badge { color: #fff !important; background: transparent; border: none; }
+.calendar-day.in-range { background: #e2f0fe; }
+
+.price-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+.price-container input { flex: 2; margin-top: 0; }
+.price-container select { flex: 1; margin-top: 0; }
+
+.btn-confirm {
+    width: 100%;
+    background-color: #28a745;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+.btn-confirm:hover { background-color: #218838; }
+
+.btn-clear {
+    background-color: #dc3545;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.table-container {
+    margin-top: 30px;
+    background: #fff;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+.table-container h3 { margin-top: 0; color: #007bff; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; text-align: right; font-size: 14px; }
+th, td { padding: 10px; border: 1px solid #eee; }
+th { background-color: #f4f6f9; color: #333; }
+tr:hover { background-color: #fdfdfd; }
+.owner-row { background-color: #f1f9fb; }
+.days-count-badge {
+    background-color: #6c757d;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* نمط إدارة الشاليهات */
+.chalet-management-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+.chalet-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+.chalet-list-item button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>🏡 نظام إدارة حجوزات الشاليهات - محمد العمارين</h1>
+<div class="sub-title">إدارة فترات الشفتات الذكية مع ميزة الفصل التام والكامل بين منشآت متعددة / إعداد محمد ابوسيف العزازمة</div>
+
+<div class="chalet-selector-zone">
+    <label>🔑 أدخل رقم هاتفك / الرمز السري:</label>
+    <input type="text" id="userPhoneAuth" class="phone-auth-input" placeholder="مثال: 079xxxxxxx" 
+           oninput="onPhoneAuthChanged()" 
+           onchange="onPhoneAuthChanged()" 
+           onblur="onPhoneAuthChanged()" 
+           onkeyup="onPhoneAuthChanged()">
+    
+    <label>🏢 الشاليه الحالي المراد إدارته وعرض تقويمه:</label>
+    <select id="mainChaletSelect" onchange="onChaletChanged()"></select>
+</div>
+
+<div class="tabs-container">
+    <button class="tab-button active" id="btn_customerTab" onclick="switchTab('customerTab')">👥 حجز المشرف</button>
+    <button class="tab-button" id="ownerTab_btn" onclick="switchTab('ownerTab')">🔑 حجز المالك الشخصي</button>
+    <button class="tab-button" id="btn_manageTab" onclick="switchTab('manageTab')" style="background: #e9ecef; color: #2b78e4;">🏠 إدارة الشاليهات</button>
+</div>
+
+<div id="bookingFieldsContainer">
+    <label>📅 اختر فترة الحجز من التقويم (اضغط على تاريخ الوصول ثم تاريخ المغادرة):</label>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button onclick="changeMonth(-1)">◀ السابق</button>
+            <h3 id="calendarMonthYear"></h3>
+            <button onclick="changeMonth(1)">التالي ▶</button>
+        </div>
+        <div class="calendar-grid" id="calendarDays"></div>
+    </div>
+
+    <div style="display: flex; gap: 15px;">
+        <div style="flex: 1;">
+            <label>📌 تاريخ الوصول</label>
+            <input type="text" id="arrivalDisplay" placeholder="سيتم تحديده من التقويم" readonly>
+        </div>
+        <div style="flex: 1;">
+            <label>📌 تاريخ المغادرة</label>
+            <input type="text" id="departureDisplay" placeholder="سيتم تحديده من التقويم" readonly>
+        </div>
+    </div>
+</div>
+
+<div id="customerTab" class="tab-content active">
+    <label>👤 اسم الحاجز (الزبون)</label>
+    <input type="text" id="customerName" placeholder="أدخل اسم الزبون">
+
+    <label>📱 رقم هاتف الزبون (للتواصل معه عند التأخر)</label>
+    <input type="text" id="customerPhone" placeholder="أدخل رقم هاتف الزبون">
+
+    <div id="customerShiftSection" class="hidden">
+        <div class="shift-box">
+            <label>اختر نوع الشفت (للزبون):</label>
+            <br>
+            <div id="cust_block_morning">
+                <input type="radio" name="customerShift" id="cust_radio_full_morning" value="full_morning" onchange="updateData('customer')">
+                <strong>🌞 يوم كامل صباحي</strong> (الدخول 10:00 ص - المغادرة 09:00 ص اليوم التالي)
+                <br>
+                <input type="radio" name="customerShift" id="cust_radio_morning" value="morning" onchange="updateData('customer')">
+                <strong>🌅 شفت صباحي جزئي</strong> (الدخول 10:00 ص - المغادرة 09:00 م نفس اليوم)
+                <br><br>
+            </div>
+
+            <div id="cust_block_evening">
+                <input type="radio" name="customerShift" id="cust_radio_full_evening" value="full_evening" onchange="updateData('customer')">
+                <strong>🌙 يوم كامل مسائي</strong> (الدخول 10:00 م - المغادرة 09:00 م اليوم التالي)
+                <br>
+                <input type="radio" name="customerShift" id="cust_radio_evening" value="evening" onchange="updateData('customer')">
+                <strong>🌌 شفت مسائي جزئي</strong> (الدخول 10:00 م - المغادرة 09:00 ص اليوم التالي)
+            </div>
+        </div>
+    </div>
+
+    <div id="customerDetailsSection" class="hidden">
+        <label>🕒 وقت الدخول <span class="editable-note">✍️ (يمكنك تعديل الوقت يدوياً)</span></label>
+        <input type="text" id="cust_arrival">
+
+        <label>🕒 وقت الخروج النهائي <span class="editable-note">✍️ (يمكنك تعديل الوقت يدوياً)</span></label>
+        <input type="text" id="cust_departure">
+
+        <label>💰 السعر والعملة الكلية للرحلة</label>
+        <div class="price-container">
+            <input type="number" id="cust_price" placeholder="أدخل السعر">
+            <select id="cust_currency">
+                <option value="JOD">دينار أردني (JOD)</option>
+                <option value="USD">دولار أمريكي ($)</option>
+                <option value="EUR">يورو (€)</option>
+                <option value="SAR">ريال سعودي (SAR)</option>
+            </select>
+        </div>
+        <button class="btn-confirm" onclick="confirmBooking('customer')">✅ تأكيد حجز الزبون</button>
+    </div>
+
+    <div class="table-container">
+        <h3 id="customerTableTitle">📋 سجل الحجوزات القائمة</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>يوم وتاريخ الوصول</th>
+                    <th>يوم وتاريخ المغادرة</th>
+                    <th>المدة</th>
+                    <th>الحالة / اسم وهاتف الزبون</th>
+                    <th>الشفت / السعر</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="customerTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="ownerTab" class="tab-content">
+    <div id="ownerShiftSection" class="hidden">
+        <div class="shift-box">
+            <label>اختر نوع الشفت (للمالك):</label>
+            <br>
+            <div id="owner_block_morning">
+                <input type="radio" name="ownerShift" id="owner_radio_full_morning" value="full_morning" onchange="updateData('owner')">
+                <strong>🌞 يوم كامل صباحي</strong> (الدخول 10:00 ص - المغادرة 09:00 ص اليوم التالي)
+                <br>
+                <input type="radio" name="ownerShift" id="owner_radio_morning" value="morning" onchange="updateData('owner')">
+                <strong>🌅 شفت صباحي جزئي</strong> (الدخول 10:00 ص - المغادرة 09:00 م نفس اليوم)
+                <br><br>
+            </div>
+
+            <div id="owner_block_evening">
+                <input type="radio" name="ownerShift" id="owner_radio_full_evening" value="full_evening" onchange="updateData('owner')">
+                <strong>🌙 يوم كامل مسائي</strong> (الدخول 10:00 م - المغادرة 09:00 م اليوم التالي)
+                <br>
+                <input type="radio" name="ownerShift" id="owner_radio_evening" value="evening" onchange="updateData('owner')">
+                <strong>🌙 شفت مسائي جزئي</strong> (الدخول 10:00 م - المغادرة 09:00 ص اليوم التالي)
+            </div>
+        </div>
+    </div>
+
+    <div id="ownerDetailsSection" class="hidden">
+        <label>🕒 وقت الدخول (المالك) <span class="editable-note">✍️ (يمكنك التعديل)</span></label>
+        <input type="text" id="owner_arrival">
+
+        <label>🕒 وقت الخروج النهائي (المالك) <span class="editable-note">✍️ (يمكنك التعديل)</span></label>
+        <input type="text" id="owner_departure">
+
+        <button class="btn-confirm" style="background-color: #17a2b8;" onclick="confirmBooking('owner')">🔒 تأكيد حجز المالك الشخصي</button>
+    </div>
+
+    <div class="table-container">
+        <h3 id="ownerTableTitle">📋 سجل الحجوزات الشامل</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>يوم وتاريخ الوصول</th>
+                    <th>يوم وتاريخ المغادرة</th>
+                    <th>المدة الكلية</th>
+                    <th>نوع الحجز / تفاصيل الزبون</th>
+                    <th>الشفت / القيمة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="ownerTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="manageTab" class="tab-content">
+    <div class="chalet-management-box">
+        <h3>🏠 إضافة شاليه جديد للنظام</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px dashed #ccc;">
+            <div>
+                <label style="margin-top:0;">اسم الشاليه الجديد:</label>
+                <input type="text" id="newChaletName" placeholder="مثال: شاليه النخيل الفاخر">
+            </div>
+            <div>
+                <label style="margin-top:5px;">رقم هاتف المالك المسؤول عن الشاليه:</label>
+                <input type="text" id="newChaletPhone" placeholder="أدخل رقم هاتف مالك الشاليه">
+            </div>
+            <button class="btn-confirm" style="margin-top: 10px; width: 100%; padding: 10px 25px;" onclick="addNewChalet()">➕ إضافة الشاليه وربطه بالهاتف</button>
+        </div>
+        
+        <h3 style="margin-top: 30px; border-bottom: 2px solid #eee; padding-bottom: 8px; color: #dc3545;">📋 قائمة الشاليهات الحالية المسجلة</h3>
+        <div id="chaletsListContainer"></div>
+    </div>
+</div>
+
+<hr style="margin-top:40px; border: 0; border-top: 1px dashed #ccc;">
+<center><button class="btn-clear" onclick="resetAllData()">🔄 إعادة تهيئة ومسح كل النظام والبدء من الصفر</button></center>
+
+<script>
+const FIREBASE_URL = "https://my-chalet-system-default-rtdb.firebaseio.com";
+const ADMIN_PHONES = ["0790000000", "9999"]; 
+
+let currentDate = new Date();
+let firstClick = null;
+let secondClick = null;
+let currentTab = 'customerTab';
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+const monthsArr = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
+const daysArr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+let chaletsList = [];
+let bookingRecords = [];
+let activeChaletId = "";
+
+function parseSafeDate(dateStr) {
+    if (!dateStr) return null;
+    let parts = dateStr.split(/[-/]/);
+    if (parts.length === 3) {
+        let year = parseInt(parts[0], 10);
+        let month = parseInt(parts[1], 10) - 1; 
+        let day = parseInt(parts[2], 10);
+        let parsed = new Date(year, month, day);
+        parsed.setHours(0,0,0,0);
+        return parsed;
+    }
+    return null;
+}
+
+async function fetchCloudData() {
+    try {
+        let resChalets = await fetch(`${FIREBASE_URL}/chaletsList.json`);
+        let dataChalets = await resChalets.json();
+        if (dataChalets) {
+            chaletsList = Object.keys(dataChalets).map(key => ({
+                id: key,
+                name: dataChalets[key].name,
+                ownerPhone: (dataChalets[key].ownerPhone || "").replace(/\s+/g, '').trim() // تنظيف أرقام الهواتف المخزنة
+            }));
+        } else {
+            chaletsList = [
+                { id: "chalet_1", name: "شاليه رقم 1 الرئيسي", ownerPhone: "0791111111" },
+                { id: "chalet_2", name: "شاليه رقم 2 الإضافي", ownerPhone: "0792222222" }
+            ];
+            await uploadChaletsSeed();
+        }
+
+        let resBookings = await fetch(`${FIREBASE_URL}/bookingRecords.json`);
+        let dataBookings = await resBookings.json();
+        if (dataBookings) {
+            bookingRecords = Object.keys(dataBookings).map(key => ({
+                cloudKey: key,
+                ...dataBookings[key]
+            }));
+        } else {
+            bookingRecords = [];
+        }
+
+        initChaletDropdown();
+        clearSelection();
+    } catch (err) {
+        console.error("خطأ أثناء جلب البيانات من السحابة:", err);
+    }
+}
+
+async function uploadChaletsSeed() {
+    for (let c of chaletsList) {
+        await fetch(`${FIREBASE_URL}/chaletsList/${c.id}.json`, {
+            method: 'PUT',
+            body: JSON.stringify({ name: c.name, ownerPhone: c.ownerPhone })
+        });
+    }
+}
+
+function initChaletDropdown() {
+    const dropdown = document.getElementById("mainChaletSelect");
+    dropdown.innerHTML = "";
+    
+    // تعديل آمن: إزالة كافة الفراغات التي يسببها الآيفون عند الكتابة أو اللصق
+    let enteredPhone = document.getElementById("userPhoneAuth").value.replace(/\s+/g, '').trim();
+    let isChaletSelectedStillValid = false;
+
+    let visibleChalets = [];
+    if (ADMIN_PHONES.includes(enteredPhone)) {
+        visibleChalets = chaletsList;
+    } else if (enteredPhone !== "") {
+        visibleChalets = chaletsList.filter(c => c.ownerPhone === enteredPhone);
+    }
+
+    if (visibleChalets.length === 0) {
+        let opt = document.createElement("option");
+        opt.value = "";
+        opt.innerText = "❌ أدخل رقم هاتفك أولاً لرؤية شاليهاتك";
+        dropdown.appendChild(opt);
+        activeChaletId = "";
+    } else {
+        visibleChalets.forEach(c => {
+            let opt = document.createElement("option");
+            opt.value = c.id;
+            opt.innerText = c.name;
+            if(c.id === activeChaletId) {
+                opt.selected = true;
+                isChaletSelectedStillValid = true;
+            }
+            dropdown.appendChild(opt);
+        });
+        if (!isChaletSelectedStillValid) {
+            activeChaletId = visibleChalets[0].id;
+            dropdown.value = activeChaletId;
+        }
+    }
+}
+
+function onPhoneAuthChanged() {
+    initChaletDropdown();
+    clearSelection();
+}
+
+function onChaletChanged() {
+    activeChaletId = document.getElementById("mainChaletSelect").value;
+    clearSelection();
+}
+
+function switchTab(tabId) {
+    if (tabId === 'manageTab') {
+        let enteredPhone = document.getElementById("userPhoneAuth").value.replace(/\s+/g, '').trim();
+        if (!ADMIN_PHONES.includes(enteredPhone)) {
+            alert("🔒 عذراً يا رعاك الله! تبويب إدارة الشاليهات مخصص للمشرف العام فقط. يرجى إدخال رمزك الخاص بجانب المنسدلة للعبور.");
+            return;
+        }
+    }
+
+    currentTab = tabId;
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+    
+    let targetBtn = document.getElementById('btn_' + tabId) || document.getElementById('ownerTab_btn');
+    if(targetBtn) targetBtn.classList.add('active');
+    
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+
+    if(tabId === 'manageTab') {
+        document.getElementById("bookingFieldsContainer").classList.add("hidden");
+    } else {
+        document.getElementById("bookingFieldsContainer").classList.remove("hidden");
+    }
+    clearSelection();
+}
+
+function clearSelection() {
+    firstClick = null;
+    secondClick = null;
+    document.getElementById("arrivalDisplay").value = "";
+    document.getElementById("departureDisplay").value = "";
+    document.getElementById("customerName").value = "";
+    document.getElementById("customerPhone").value = "";
+    
+    document.getElementById("customerShiftSection").classList.add("hidden");
+    document.getElementById("customerDetailsSection").classList.add("hidden");
+    document.getElementById("ownerShiftSection").classList.add("hidden");
+    document.getElementById("ownerDetailsSection").classList.add("hidden");
+
+    let r1 = document.querySelector('input[name="customerShift"]:checked'); if(r1) r1.checked = false;
+    let r2 = document.querySelector('input[name="ownerShift"]:checked'); if(r2) r2.checked = false;
+
+    let activeChaletObj = chaletsList.find(c => c.id === activeChaletId);
+    let chaletNameStr = activeChaletObj ? activeChaletObj.name : "غير محدد";
+    document.getElementById("customerTableTitle").innerText = `📋 سجل حجوزات زبائن (${chaletNameStr})`;
+    document.getElementById("ownerTableTitle").innerText = `📋 سجل الحجوزات الشامل للمالك (${chaletNameStr})`;
+
+    renderCalendar();
+    renderTables();
+    renderChaletsManager();
+}
+
+function getDayNameFromDate(dateStr) {
+    let d = parseSafeDate(dateStr);
+    if (!d) return "";
+    return daysArr[d.getDay()];
+}
+
+function getDayStatus(dateStr) {
+    let morningBooked = false;
+    let eveningBooked = false;
+    let isMorningDepartureDay = false;
+    let isEveningDepartureDay = false; 
+
+    if(!activeChaletId) return { morningBooked: false, eveningBooked: false, isMorningDepartureDay: false, isEveningDepartureDay: false };
+    let filteredRecords = bookingRecords.filter(r => r.chaletId === activeChaletId);
+
+    filteredRecords.forEach(r => {
+        if (dateStr > r.startDate && dateStr < r.endDate) {
+            morningBooked = true;
+            eveningBooked = true;
+        }
+        if (dateStr === r.startDate) {
+            if (r.arrivalTime.includes("صباحاً")) {
+                morningBooked = true;
+                eveningBooked = true; 
+            } else if (r.arrivalTime.includes("مساءً")) {
+                eveningBooked = true;
+            }
+        }
+        if (dateStr === r.endDate) {
+            if (r.departureTime.includes("صباحاً")) {
+                morningBooked = true;
+                isMorningDepartureDay = true;
+            } else if (r.departureTime.includes("مساءً")) {
+                morningBooked = true;
+                eveningBooked = true;
+                isEveningDepartureDay = true;
+            }
+        }
+    });
+    return {
+        morningBooked: morningBooked,
+        eveningBooked: eveningBooked,
+        isMorningDepartureDay: isMorningDepartureDay,
+        isEveningDepartureDay: isEveningDepartureDay
+    };
+}
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    document.getElementById("calendarMonthYear").innerText = monthsArr[month] + " " + year;
+
+    const grid = document.getElementById("calendarDays");
+    grid.innerHTML = "";
+    daysArr.forEach(dayName => {
+        let dDiv = document.createElement("div"); 
+        dDiv.className = "day-name"; 
+        dDiv.innerText = dayName; 
+        grid.appendChild(dDiv);
+    });
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    for (let i = 0; i < firstDayIndex; i++) {
+        let emptyDiv = document.createElement("div");
+        emptyDiv.className = "calendar-day empty"; grid.appendChild(emptyDiv);
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+        let dayDiv = document.createElement("div");
+        dayDiv.className = "calendar-day";
+        
+        let spanNum = document.createElement("span"); spanNum.innerText = day; dayDiv.appendChild(spanNum);
+
+        let formattedDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        dayDiv.dataset.date = formattedDate;
+
+        let thisDate = new Date(year, month, day); thisDate.setHours(0,0,0,0);
+        if (!activeChaletId) {
+            dayDiv.classList.add("disabled");
+        } else if (thisDate < today) {
+            dayDiv.classList.add("disabled");
+            let badge = document.createElement("span");
+            badge.className = "status-badge badge-full";
+            badge.innerText = "تاريخ مضى";
+            dayDiv.appendChild(badge);
+        } else {
+            let status = getDayStatus(formattedDate);
+            if (status.isMorningDepartureDay && !status.eveningBooked) {
+                let b1 = document.createElement("span");
+                b1.className = "status-badge badge-morning";
+                b1.innerText = "مغادرة 9:00 ص";
+                dayDiv.appendChild(b1);
+
+                let b2 = document.createElement("span");
+                b2.className = "status-badge badge-available";
+                b2.innerText = "الشفت الصباحي متاح";
+                dayDiv.appendChild(b2);
+            }
+            else if (status.isEveningDepartureDay) {
+                let b1 = document.createElement("span");
+                b1.className = "status-badge badge-evening";
+                b1.innerText = "مغادرة 9:00 م";
+                dayDiv.appendChild(b1);
+
+                let b2 = document.createElement("span");
+                b2.className = "status-badge badge-available";
+                b2.innerText = "الشفت المسائي متاح";
+                dayDiv.appendChild(b2);
+            }
+            else if (status.morningBooked && status.eveningBooked) {
+                dayDiv.classList.add("disabled");
+                let badge = document.createElement("span");
+                badge.className = "status-badge badge-full";
+                badge.innerText = "محجوز بالكامل";
+                dayDiv.appendChild(badge);
+            }
+            else if (status.morningBooked && !status.eveningBooked) {
+                let badge = document.createElement("span");
+                badge.className = "status-badge badge-morning";
+                badge.innerText = "محجوز صباحاً";
+                dayDiv.appendChild(badge);
+            }
+            else if (status.eveningBooked && !status.morningBooked) {
+                let badge = document.createElement("span");
+                badge.className = "status-badge badge-evening";
+                badge.innerText = "محجوز مساءً";
+                dayDiv.appendChild(badge);
+            }
+
+            if (firstClick === formattedDate || secondClick === formattedDate) {
+                dayDiv.classList.add("selected");
+            } else if (firstClick && secondClick && formattedDate > firstClick && formattedDate < secondClick) {
+                dayDiv.classList.add("in-range");
+            }
+
+            if (!(status.morningBooked && status.eveningBooked && !status.isMorningDepartureDay && !status.isEveningDepartureDay)) {
+                dayDiv.onclick = function() {
+                    handleDateSelection(formattedDate);
+                };
+            } else {
+                dayDiv.classList.add("disabled");
+            }
+        }
+        grid.appendChild(dayDiv);
+    }
+}
+
+function changeMonth(direction) {
+    currentDate.setMonth(currentDate.getMonth() + direction);
+    renderCalendar();
+}
+
+function handleDateSelection(dateStr) {
+    if(!activeChaletId) { alert("⚠️ الرجاء إدخال رقم هاتف صحيح أولاً."); return; }
+    if (!firstClick || (firstClick && secondClick)) {
+        firstClick = dateStr;
+        secondClick = null;
+        document.getElementById("arrivalDisplay").value = `${getDayNameFromDate(firstClick)} (${firstClick})`;
+        document.getElementById("departureDisplay").value = "";
+        hideAllSections();
+    } 
+    else if (firstClick && !secondClick) {
+        if (dateStr < firstClick) {
+            firstClick = dateStr;
+            document.getElementById("arrivalDisplay").value = `${getDayNameFromDate(firstClick)} (${firstClick})`;
+            document.getElementById("departureDisplay").value = "";
+            hideAllSections();
+        } else {
+            secondClick = dateStr;
+            document.getElementById("departureDisplay").value = `${getDayNameFromDate(secondClick)} (${secondClick})`;
+
+            if(currentTab === 'customerTab') {
+                document.getElementById("customerShiftSection").classList.remove("hidden");
+                setupShiftOptions(firstClick, secondClick);
+            } else {
+                document.getElementById("ownerShiftSection").classList.remove("hidden");
+                setupShiftOptions(firstClick, secondClick);
+            }
+        }
+    }
+    renderCalendar();
+}
+
+function hideAllSections() {
+    document.getElementById("customerShiftSection").classList.add("hidden");
+    document.getElementById("customerDetailsSection").classList.add("hidden");
+    document.getElementById("ownerShiftSection").classList.add("hidden");
+    document.getElementById("ownerDetailsSection").classList.add("hidden");
+    let r1 = document.querySelector('input[name="customerShift"]:checked'); if(r1) r1.checked = false;
+    let r2 = document.querySelector('input[name="ownerShift"]:checked'); if(r2) r2.checked = false;
+}
+
+function setupShiftOptions(start, end) {
+    let morningConflict = false;
+    let eveningConflict = false;
+
+    let cursor = parseSafeDate(start);
+    let endObj = parseSafeDate(end);
+    
+    if(!cursor || !endObj) return;
+
+    while(cursor <= endObj) {
+        let fDate = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        let status = getDayStatus(fDate);
+        
+        let isStartDay = (fDate === start);
+        let isEndDay = (fDate === end);
+        if (isStartDay && isEndDay) {
+            if (status.morningBooked && !status.isMorningDepartureDay) morningConflict = true;
+            if (status.eveningBooked && !status.isEveningDepartureDay) eveningConflict = true;
+        } else if (isStartDay) {
+            if (status.morningBooked && !status.isMorningDepartureDay) morningConflict = true;
+            if (status.eveningBooked) eveningConflict = true;
+        } else if (isEndDay) {
+            if (status.morningBooked && !status.isMorningDepartureDay) morningConflict = true;
+        } else {
+            if (status.morningBooked) morningConflict = true;
+            if (status.eveningBooked) eveningConflict = true;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+    }
+
+    let initialStatus = getDayStatus(start);
+    const prefix = (currentTab === 'customerTab') ? 'cust' : 'owner';
+    const radioFullMorning = document.getElementById(prefix + "_radio_full_morning");
+    const radioMorning = document.getElementById(prefix + "_radio_morning");
+    const radioFullEvening = document.getElementById(prefix + "_radio_full_evening");
+    const radioEvening = document.getElementById(prefix + "_radio_evening");
+
+    radioFullMorning.disabled = false;
+    radioMorning.disabled = false;
+    radioFullEvening.disabled = false;
+    radioEvening.disabled = false;
+    
+    if (initialStatus.isMorningDepartureDay && !initialStatus.eveningBooked) {
+        radioFullEvening.disabled = true;
+        radioEvening.disabled = true;
+    } 
+    else if (initialStatus.isEveningDepartureDay) {
+        radioFullMorning.disabled = true;
+        radioMorning.disabled = true;
+    } 
+    else {
+        radioFullMorning.disabled = morningConflict;
+        radioMorning.disabled = morningConflict;
+        radioFullEvening.disabled = eveningConflict;
+        radioEvening.disabled = eveningConflict;
+    }
+}
+
+function updateData(role){
+    const radioName = (role === 'customer') ? 'customerShift' : 'ownerShift';
+    const shift = document.querySelector(`input[name="${radioName}"]:checked`);
+    if(!shift) return;
+
+    let arrivalTime, departureTime, defaultPrice;
+    let daysCount = 1;
+    if(firstClick && secondClick) {
+        let d1 = parseSafeDate(firstClick);
+        let d2 = parseSafeDate(secondClick);
+        if(d1 && d2) {
+            let diffTime = Math.abs(d2 - d1);
+            daysCount = diffTime / (1000 * 60 * 60 * 24);
+            if(daysCount === 0) daysCount = 1;
+        }
+    }
+
+    if(shift.value === "full_morning"){ 
+        arrivalTime = "10:00 صباحاً";
+        departureTime = "09:00 صباحاً"; 
+        defaultPrice = 250 * daysCount; 
+    }
+    else if(shift.value === "full_evening"){
+        arrivalTime = "10:00 مساءً";
+        departureTime = "09:00 مساءً"; 
+        defaultPrice = 250 * daysCount; 
+    }
+    else if(shift.value === "morning"){ 
+        arrivalTime = "10:00 صباحاً";
+        departureTime = "09:00 مساءً"; 
+        defaultPrice = 190 * daysCount; 
+    }
+    else { 
+        arrivalTime = "10:00 مساءً";
+        departureTime = "09:00 صباحاً"; 
+        defaultPrice = 160 * daysCount; 
+    }
+
+    if(role === 'customer') {
+        document.getElementById("cust_arrival").value = arrivalTime;
+        document.getElementById("cust_departure").value = departureTime;
+        document.getElementById("cust_price").value = defaultPrice; 
+        document.getElementById("customerDetailsSection").classList.remove("hidden");
+    } else {
+        document.getElementById("owner_arrival").value = arrivalTime;
+        document.getElementById("owner_departure").value = departureTime;
+        document.getElementById("ownerDetailsSection").classList.remove("hidden");
+    }
+}
+
+async function confirmBooking(role) {
+    if(!activeChaletId) { alert("⚠️ الرجاء اختيار شاليه صالح أولاً."); return; }
+    if(!firstClick) { alert("⚠️ الرجاء اختيار التواريخ أولاً."); return; }
+    
+    const radioName = (role === 'customer') ? 'customerShift' : 'ownerShift';
+    const shiftElement = document.querySelector(`input[name="${radioName}"]:checked`);
+    if(!shiftElement) { alert("⚠️ الرجاء تحديد الشفت أولاً."); return; }
+    
+    let selectedShift = shiftElement.value;
+    let endLoopDate = secondClick ? secondClick : firstClick;
+    let daysCount = 1;
+    if(secondClick) {
+        let d1 = parseSafeDate(firstClick);
+        let d2 = parseSafeDate(secondClick);
+        if(d1 && d2) {
+            let diffTime = Math.abs(d2 - d1);
+            daysCount = diffTime / (1000 * 60 * 60 * 24);
+            if(daysCount === 0) daysCount = 1;
+        }
+    }
+
+    let arrivalTime = (role === 'customer') ? document.getElementById("cust_arrival").value : document.getElementById("owner_arrival").value;
+    let departureTime = (role === 'customer') ? document.getElementById("cust_departure").value : document.getElementById("owner_departure").value;
+    
+    let shiftText = "";
+    if(selectedShift === 'full_morning') shiftText = '🌞 يوم كامل صباحي (10ص-9ص)';
+    else if(selectedShift === 'full_evening') shiftText = '🌙 يوم كامل مسائي (10م-9م)';
+    else if(selectedShift === 'morning') shiftText = '🌅 شفت صباحي جزئي (10ص-9م)';
+    else shiftText = '🌌 شفت مسائي جزئي (10م-9ص)';
+    
+    let customerFinalName = (role === 'customer') ? document.getElementById("customerName").value.trim() : "🔒 حجز المالك الشخصي";
+    let customerFinalPhone = (role === 'customer') ? document.getElementById("customerPhone").value.trim() : "";
+    
+    if(role === 'customer' && !customerFinalName) { alert("⚠️ الرجاء إدخال اسم الزبون."); return; }
+
+    let singleRecord = {
+        id: Date.now(),
+        chaletId: activeChaletId,
+        startDate: firstClick,
+        endDate: endLoopDate,
+        daysCount: daysCount,
+        customerName: customerFinalName,
+        customerPhone: customerFinalPhone,
+        arrivalTime: arrivalTime,
+        departureTime: departureTime,
+        shiftType: selectedShift,
+        shiftText: shiftText,
+        priceValue: (role === 'customer') ? document.getElementById("cust_price").value : "-",
+        currencyUnit: (role === 'customer') ? document.getElementById("cust_currency").value : "",
+        isOwnerBooking: (role === 'owner')
+    };
+    
+    try {
+        await fetch(`${FIREBASE_URL}/bookingRecords.json`, {
+            method: 'POST',
+            body: JSON.stringify(singleRecord)
+        });
+        alert("✅ تم تأكيد الحجز وحفظه في السحابة بنجاح!");
+        await fetchCloudData();
+    } catch(err) {
+        alert("❌ فشل حفظ الحجز في السحابة!");
+    }
+}
+
+function renderTables() {
+    const custBody = document.getElementById("customerTableBody");
+    const ownerBody = document.getElementById("ownerTableBody");
+    
+    custBody.innerHTML = "";
+    ownerBody.innerHTML = "";
+
+    if (!activeChaletId) return;
+    let filteredRecords = bookingRecords.filter(r => r.chaletId === activeChaletId);
+
+    filteredRecords.sort((a,b) => new String(a.startDate).localeCompare(b.startDate));
+    filteredRecords.forEach(r => {
+        let tr = document.createElement("tr");
+        if(r.isOwnerBooking) tr.className = "owner-row";
+
+        let customerDetailsHTML = "";
+        if (r.isOwnerBooking) {
+            customerDetailsHTML = `<b>${r.customerName}</b>`;
+        } else {
+            customerDetailsHTML = `<b>${r.customerName}</b>`;
+            if (r.customerPhone) {
+                customerDetailsHTML += `<br><span style="color:#007bff; font-size:12px;">📱 ${r.customerPhone}</span>`;
+            }
+        }
+
+        tr.innerHTML = `
+            <td>${getDayNameFromDate(r.startDate)} <br><b>${r.startDate}</b><br><small style="color:#777">${r.arrivalTime}</small></td>
+            <td>${getDayNameFromDate(r.endDate)} <br><b>${r.endDate}</b><br><small style="color:#777">${r.departureTime}</small></td>
+            <td><span class="days-count-badge">${r.daysCount} يوم</span></td>
+            <td>${customerDetailsHTML}</td>
+            <td><small>${r.shiftText}</small> <br> <b style="color:#28a745">${r.priceValue} ${r.currencyUnit}</b></td>
+            <td><button style="background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="deleteBookingRecord('${r.cloudKey}')">حذف 🗑️</button></td>
+        `;
+
+        custBody.appendChild(tr.cloneNode(true));
+        ownerBody.appendChild(tr);
+    });
+}
+
+async function deleteBookingRecord(cloudKey) {
+    if(!confirm("❓ هل أنت متأكد من حذف هذا الحجز نهائياً من السحابة؟")) return;
+    try {
+        await fetch(`${FIREBASE_URL}/bookingRecords/${cloudKey}.json`, { method: 'DELETE' });
+        alert("🗑️ تم حذف الحجز بنجاح.");
+        await fetchCloudData();
+    } catch(err) {
+        alert("❌ فشل عملية الحذف!");
+    }
+}
+
+function renderChaletsManager() {
+    const container = document.getElementById("chaletsListContainer");
+    container.innerHTML = "";
+    chaletsList.forEach(c => {
+        let div = document.createElement("div");
+        div.className = "chalet-list-item";
+        div.innerHTML = `
+            <div>
+                <strong>🏢 ${c.name}</strong> 
+                <span style="margin-right:15px; font-size:13px; color:#666;">📞 هاتف المالك: ${c.ownerPhone || "لا يوجد"}</span>
+            </div>
+            <button onclick="deleteChalet('${c.id}')">حذف الشاليه 🗑️</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+async function addNewChalet() {
+    const nameInput = document.getElementById("newChaletName");
+    const phoneInput = document.getElementById("newChaletPhone");
+    
+    const name = nameInput.value.trim();
+    // تنظيف المدخلات عند تخزين شاليه جديد لضمان عدم وجود فراغات زاحفة
+    const phone = phoneInput.value.replace(/\s+/g, '').trim(); 
+    if(!name || !phone) { alert("⚠️ الرجاء كتابة اسم الشاليه ورقم هاتف المالك معاً."); return; }
+
+    let newId = "chalet_" + Date.now();
+    try {
+        await fetch(`${FIREBASE_URL}/chaletsList/${newId}.json`, {
+            method: 'PUT',
+            body: JSON.stringify({ name: name, ownerPhone: phone })
+        });
+        alert("➕ تم إضافة الشاليه الجديد وربطه بالهاتف في السحابة!");
+        nameInput.value = "";
+        phoneInput.value = "";
+        await fetchCloudData();
+    } catch(err) {
+        alert("❌ فشل إضافة الشاليه!");
+    }
+}
+
+async function deleteChalet(id) {
+    if(!confirm("❓ هل أنت متأكد من حذف هذا الشاليه؟ سيؤدي ذلك لإخفائه من القائمة.")) return;
+    try {
+        await fetch(`${FIREBASE_URL}/chaletsList/${id}.json`, { method: 'DELETE' });
+        alert("🗑️ تم حذف الشاليه بنجاح.");
+        await fetchCloudData();
+    } catch(err) {
+        alert("❌ فشل حذف الشاليه!");
+    }
+}
+
+async function resetAllData() {
+    if(!confirm("🚨 تحذير شديد! هل أنت متأكد من مسح جميع الشاليهات والحجوزات من السحابة والبدء من الصفر؟")) return;
+    try {
+        await fetch(`${FIREBASE_URL}.json`, { method: 'DELETE' });
+        alert("🔄 تم مسح قاعدة البيانات بالكامل بنجاح.");
+        window.location.reload();
+    } catch(err) {
+        alert("❌ فشل إعادة التهيئة!");
+    }
+}
+
+window.onload = function() {
+    fetchCloudData();
+};
+</script>
+</body>
+</html>
